@@ -6,39 +6,74 @@ examen par messagerie, et le cabinet voit tout de suite les dossiers à vérifie
 ![Côté patient](docs/patient.png)
 ![Côté cabinet](docs/cabinet.png)
 
-## Démarrer
+## Architecture
 
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm test         # tests du moteur
+```
+radiolien/
+├── backend/    API Node.js (Express + TypeScript) + MongoDB Atlas (Mongoose)
+└── frontend/   Next.js 15 + React 19 + Tailwind CSS 4 + shadcn/ui
 ```
 
-- `/patient` : simulation de la conversation (future conversation WhatsApp)
-- `/cabinet` : tableau de bord, dossiers triés par gravité
+## 1. Base de données : MongoDB Atlas
 
-## Organisation du code
+1. Créer un compte sur https://www.mongodb.com/atlas et un cluster gratuit (M0).
+2. *Database Access* : créer un utilisateur avec mot de passe.
+3. *Network Access* : autoriser votre adresse IP.
+4. *Connect → Drivers* : copier la chaîne `mongodb+srv://...`.
 
-| Fichier | Rôle |
+## 2. Backend
+
+```bash
+cd backend
+cp .env.example .env      # puis coller la chaîne Atlas dans MONGODB_URI
+npm install
+npm run seed              # (optionnel) 3 dossiers de démonstration
+npm run dev               # http://localhost:4000/api/health
+```
+
+## 3. Frontend
+
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev               # http://localhost:3000
+```
+
+## API
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/health` | État du serveur et de la base |
+| POST | `/api/chat` | Conversation patient `{ sessionId?, message? }` |
+| GET | `/api/dossiers?status=&decision=` | Liste triée par gravité |
+| GET | `/api/dossiers/stats` | Dossiers en attente par statut |
+| GET | `/api/dossiers/:id` | Détail d'un dossier |
+| PATCH | `/api/dossiers/:id` | Décision du cabinet `{ decision, note }` |
+| GET | `/api/exams` | Catalogue des examens |
+
+## Organisation du backend
+
+| Dossier | Rôle |
 |---|---|
-| `src/lib/exams.ts` | Catalogue des examens : questions de sécurité, consignes, mots-clés |
-| `src/lib/rules.ts` | Calcule alertes, statut (bloquant / à vérifier / prêt) et consignes |
-| `src/lib/conversation.ts` | Moteur de conversation, indépendant du canal (web, WhatsApp…) |
-| `src/lib/store.ts` | Stockage en mémoire (prototype, perdu au redémarrage) |
-| `src/app/` | Pages web et API (`/api/chat`, `/api/dossiers`) |
+| `src/domain/` | Logique métier pure : examens, règles, conversation (testée sans base) |
+| `src/models/` | Modèles Mongoose : `Dossier`, `Session` (expire après 24 h) |
+| `src/routes/` | Routes Express |
+| `src/services/` | Création des dossiers |
+| `tests/` | `engine.test.ts` (moteur) et `api.test.ts` (API + MongoDB en mémoire) |
 
 ## Feuille de route
 
-- [x] **Étape 1** : moteur métier, simulation patient, tableau de bord
-- [ ] **Étape 2** : validation du contenu médical par les radiologues, base de données
-- [ ] **Étape 3** : branchement sur WhatsApp Business
-- [ ] **Étape 4** : photo de l'ordonnance → reconnaissance automatique de l'examen
-- [ ] **Étape 5** : rappels la veille, prise de rendez-vous
-- [ ] **Étape 6** : envoi du compte rendu (QR code), espace prescripteur
-- [ ] **Étape 7** : suivi des contrôles recommandés (découvertes fortuites)
+- [x] Étape 1 : moteur métier, simulation patient, tableau de bord
+- [x] Étape 2 : backend / frontend séparés, MongoDB Atlas, relecture des dossiers
+- [ ] Étape 3 : connexion sécurisée du cabinet (comptes radiologues / secrétaires)
+- [ ] Étape 4 : édition des questions et consignes depuis l'interface
+- [ ] Étape 5 : branchement sur WhatsApp Business
+- [ ] Étape 6 : photo de l'ordonnance → reconnaissance automatique de l'examen
+- [ ] Étape 7 : rappels, compte rendu par QR code, suivi des contrôles recommandés
 
 ## Avertissement
 
 Prototype de démonstration. Les questions et consignes médicales sont génériques
-et doivent être validées par les radiologues du cabinet avant toute utilisation
-avec de vrais patients. Ne pas y saisir de données de patients réels.
+et doivent être validées par les radiologues du cabinet. Le tableau de bord n'a
+pas encore d'authentification : ne pas y saisir de données de patients réels.

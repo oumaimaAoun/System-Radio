@@ -1,0 +1,32 @@
+{
+  "name": "radiolien-backend",
+  "version": "0.2.0",
+  "private": true,
+  "description": "API RadioLien : parcours patient, dossiers, MongoDB Atlas",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "seed": "tsx src/seed.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "dotenv": "17.2.2",
+    "express": "5.1.0",
+    "mongoose": "8.18.1"
+  },
+  "devDependencies": {
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.3",
+    "@types/node": "22.18.0",
+    "@types/supertest": "6.0.3",
+    "mongodb-memory-server": "10.2.0",
+    "supertest": "7.1.4",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
+  }
+}
