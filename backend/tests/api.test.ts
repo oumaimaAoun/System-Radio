@@ -58,8 +58,8 @@ describe("API", () => {
   });
 
   it("liste triée par gravité et statistiques", async () => {
-    await converse(["A", "echo abdominale", "non"]);
-    await converse(["B", "IRM", "oui", "non", "non", "non", "non", "non", "non", "non"]);
+    await converse(["Amina A.", "echo abdominale", "non"]);
+    await converse(["Brahim B.", "IRM", "oui", "non", "non", "non", "non", "non", "non", "non"]);
     const list = (await request(app).get("/api/dossiers").expect(200)).body;
     expect(list.map((d: { status: string }) => d.status)).toEqual(["bloquant", "pret"]);
     const stats = (await request(app).get("/api/dossiers/stats").expect(200)).body;
@@ -67,7 +67,7 @@ describe("API", () => {
   });
 
   it("le cabinet valide un dossier", async () => {
-    const end = await converse(["C", "echo abdominale", "non"]);
+    const end = await converse(["Chaima C.", "echo abdominale", "non"]);
     const res = await request(app)
       .patch(`/api/dossiers/${end.dossierId}`)
       .send({ decision: "valide", note: "OK pour demain" })
@@ -77,7 +77,7 @@ describe("API", () => {
   });
 
   it("refuse une décision invalide et un identifiant inconnu", async () => {
-    const end = await converse(["D", "echo abdominale", "non"]);
+    const end = await converse(["Driss D.", "echo abdominale", "non"]);
     await request(app).patch(`/api/dossiers/${end.dossierId}`).send({ decision: "nimporte" }).expect(400);
     await request(app).get("/api/dossiers/pas-un-id").expect(404);
     await request(app).get("/api/dossiers/507f1f77bcf86cd799439011").expect(404);
