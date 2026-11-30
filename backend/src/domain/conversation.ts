@@ -29,6 +29,9 @@ export interface Turn {
   completed?: CompletedDossier;
 }
 
+/** « Scanner avec injection » → « scanner avec injection », mais « IRM » reste « IRM ». */
+const lowerFirst = (s: string) => (/^[A-ZÀ-Ý]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
 const ANSWER_HINT = "Répondez 1 = Oui, 2 = Non, 3 = Je ne sais pas.";
 
 export function startConversation(cabinetName = "votre cabinet de radiologie"): Turn {
@@ -68,7 +71,7 @@ function finish(state: ConversationState): Turn {
   const done: ConversationState = { ...state, step: "termine" };
 
   const replies = [
-    `Merci ${state.patientName}. Voici comment vous préparer pour votre ${exam.label.toLowerCase()} (durée environ ${exam.durationMinutes} min) :\n` +
+    `Merci ${state.patientName}. Voici comment vous préparer pour votre ${lowerFirst(exam.label)} (durée environ ${exam.durationMinutes} min) :\n` +
       evaluation.instructions.map((i) => `• ${i}`).join("\n"),
   ];
   if (evaluation.status !== "pret") {

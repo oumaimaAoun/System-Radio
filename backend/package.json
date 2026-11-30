@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "tsx src/seed.ts",
+    "chat": "tsx src/chat-cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

@@ -40,6 +40,24 @@ npm install
 npm run dev               # http://localhost:3000
 ```
 
+## Tester dans le terminal
+
+```bash
+cd backend
+npm test          # 24 tests : moteur + API avec MongoDB en mémoire
+npm run chat      # conversation patient dans le terminal (backend démarré)
+```
+
+Appels directs à l'API avec `curl` (backend démarré) :
+
+```bash
+curl http://localhost:4000/api/health
+curl http://localhost:4000/api/dossiers/stats
+curl "http://localhost:4000/api/dossiers?status=bloquant"
+curl -X POST http://localhost:4000/api/chat -H "Content-Type: application/json" -d '{}'
+curl -X PATCH http://localhost:4000/api/dossiers/<ID> -H "Content-Type: application/json" -d '{"decision":"valide","note":"OK"}'
+```
+
 ## API
 
 | Méthode | Route | Rôle |
